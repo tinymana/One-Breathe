@@ -1,0 +1,4 @@
+/** The same five sine waves run in the vertex shader and here, so the camera and floating objects sit on the drawn surface. */
+export const WAVES: [number, number, number, number, number][] = [[0.9, 0.43, 0.115, 0.42, 1.06], [0.62, -0.78, 0.21, 0.24, 1.43], [-0.35, 0.94, 0.38, 0.13, 1.93], [0.98, 0.17, 0.71, 0.062, 2.64], [-0.72, -0.69, 1.33, 0.03, 3.61]];
+export function waveHeight(x: number, z: number, t: number, amp: number) { let h = 0; for (const [dx, dz, k, a, w] of WAVES) h += a * Math.sin((x * dx + z * dz) * k + t * w); return h * amp; }
+export const WAVE_GLSL = `vec3 waveF(vec2 p,float t){ float h=0.; vec2 g=vec2(0.); float a; ${WAVES.map(([dx, dz, k, a, w]) => `a=(p.x*${dx.toFixed(3)}+p.y*${dz.toFixed(3)})*${k.toFixed(3)}+t*${w.toFixed(3)}; h+=${a.toFixed(3)}*sin(a); g+=${(a * k).toFixed(4)}*cos(a)*vec2(${dx.toFixed(3)},${dz.toFixed(3)});`).join(' ')} return vec3(h,g); }`;

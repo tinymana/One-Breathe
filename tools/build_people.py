@@ -74,7 +74,7 @@ def torso(F,k=.05,cloth=False):
 def arm(F,m,cloth=False,x1=.708):
     F.u(F.cone((.17*m,1.424,-.006),(.455*m,1.425,-.012),.051,.0385),.04)
     F.u(F.ell((.305*m,1.437,.006),(.095,.030,.034)),.03);F.u(F.ell((.31*m,1.415,-.026),(.10,.034,.030)),.03)
-    F.u(F.cone((.455*m,1.425,-.012),(x1*m,1.425,0),.0395,.0262),.025)
+    F.u(F.cone((.455*m,1.425,-.012),(x1*m,1.425,0),.0395,.0285),.025)
     F.u(F.ell((.525*m,1.426,-.004),(.085,.040,.037)),.03)
 def legs(F,m,cloth=False):
     F.u(F.cone((.085*m,.90,-.004),(.098*m,.505,.010),.085,.052),.045)
@@ -99,7 +99,7 @@ def face(F):
 def cuts(F,v):return v
 def weights(v):
     W=np.zeros((len(v),len(BONES)),f);I={b:i for i,b in enumerate(BONES)}
-    x,y,z=v.T;ax=np.abs(x);arm=ss(.10,.205,ax)*(y>1.22)
+    x,y,z=v.T;ax=np.abs(x);arm=ss(.10,.205,ax)*ss(1.16,1.36,y+ss(.17,.24,ax)*.3)
     # torso chain
     a=ss(1.00,1.07,y);b=ss(1.11,1.24,y);c=ss(1.445,1.50,y);d=ss(1.525,1.585,y)
     T={'hips':1-a,'spine':a*(1-b),'chest':b*(1-c),'neck':c*(1-d),'head':d}
@@ -145,7 +145,7 @@ def hand(m,target,h=.0017):
         F.u(F.ell(P(.47,.0022),(r*.95,r*.80,r*.92)),.005);F.u(F.ell(P(0,.003),(r*1.1,r*.85,r*1.0)),.006)
         F.sub(F.ell(P(.93,r*.86-.004),(r*.85,r*.22,r*.62)),.0012)
     F.u(F.cone((.735*m,1.417,.030),(.772*m,1.409,.060),.0135,.0108),.014);F.u(F.cone((.772*m,1.409,.060),(.806*m,1.400,.082),.0106,.0082),.005)
-    v,n,t=F.mesh(target);k=v[t].mean(1)[:,0]*m>.676;return v,n,t[k]
+    v,n,t=F.mesh(target);k=v[t].mean(1)[:,0]*m>.6985;return v,n,t[k]
 def write(name,parts):
     V=[];N=[];T=[];W=[];groups=[];o=0;ti=0
     for gname,v,n,t,w in parts:

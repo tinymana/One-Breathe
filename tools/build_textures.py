@@ -44,8 +44,8 @@ def pack(name,h,alb,s):
     Image.fromarray(np.dstack([u8(-gx*nz*.5+.5),u8(-gy*nz*.5+.5),u8(alb)])).save(f'public/tex/{name}.webp',quality=90,method=6)
 b=spectrum(N,1,160,1.95,21); rid=-np.abs(spectrum(N,2,90,1.8,22)); d1,d2=worley(N,9,3); e1,e2=worley(N,26,4)
 crack=np.minimum(d2-d1,.25)*3; pits=np.minimum(e1,.4)
-hr=b*.35+rid*.5+crack*.8+pits*.7
-pack('rock',hr,hr*.5+spectrum(N,2,90,1.2,24)*.35+crack*.4,46)
+hr=b*.55+rid*.62+crack*.22+pits*.35
+pack('rock',hr,hr*.5+spectrum(N,2,90,1.2,24)*.35+crack*.12,40)
 y,x=np.mgrid[0:N,0:N]/N; warp=spectrum(N,1,6,1.6,31)*.035
 rip=1-np.abs(np.sin((y*14+warp*14+.0)*np.pi)); hs=rip**1.4+spectrum(N,4,60,1.2,32)*.07+spectrum(N,100,256,.2,33)*.03
 pack('sand',hs,hs*.3+spectrum(N,2,250,.9,34)*.4,16)
