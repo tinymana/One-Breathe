@@ -23,7 +23,7 @@ The simulation knows nothing about rendering, the interface or the browser. That
 
 ## Water
 
-`src/render/glsl.ts` holds one set of optics used by every material, the sky, particles and light shafts: per-channel absorption, single scattering in closed form, a refracted sun and photon-mapped caustics. A venue is a handful of measured-looking constants in `src/data/locations.ts`, not a tint.
+`src/render/glsl.ts` holds one set of optics used by every material, the sky, particles and light shafts: per-channel absorption, single scattering in closed form, a refracted sun and photon-mapped caustics. A venue is a handful of optical constants in `src/data/locations.ts`, not a tint.
 
 ## Terrain
 
