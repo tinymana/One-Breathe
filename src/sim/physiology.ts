@@ -29,8 +29,8 @@ export class Physiology {
   calm(): { ok: boolean; absorbed: boolean } {
     if (this.calmCd > 0) return { ok: false, absorbed: false };
     this.calmCd = 5.2 - this.a.mental * 0.014; this.calmT = 1; const hit = this.contract > 0.25;
-    if (hit) { this.absorbed++; this.contract *= 0.25; this.composure = clamp(this.composure + 5, 0, 100); }
-    this.composure = clamp(this.composure + 5 + this.a.mental * 0.07, 0, 100); this.exertion *= 0.86; return { ok: true, absorbed: hit };
+    if (hit) { this.absorbed++; this.contract *= 0.25; this.composure = clamp(this.composure + 3, 0, 100); }
+    this.composure = clamp(this.composure + 3 + this.a.mental * 0.04, 0, 100); this.exertion *= 0.86; return { ok: true, absorbed: hit };
   }
   step(dt: number, c: PhysioCtx): number {
     const a = this.a; let fired = 0;
@@ -42,7 +42,7 @@ export class Physiology {
     if (c.surface) { this.o2 = Math.min(this.cap, this.o2 + dt * (3 + a.recovery * 0.05)); this.co2 = Math.max(0, this.co2 - dt * 7); this.conscious = clamp(this.conscious + dt * (this.reserve < 12 ? 1 : 5 + a.recovery * 0.06), 0, 100); }
     else {
       this.o2 = Math.max(0, this.o2 - this.burn * dt);
-      this.co2 = clamp(this.co2 + dt * this.scale * (0.34 + 0.78 * this.exertion) * 72 / this.cap / (0.82 + a.o2eff * 0.003), 0, 100);
+      this.co2 = clamp(this.co2 + dt * this.scale * (0.66 + 1.0 * this.exertion) * 78 / this.cap / (0.82 + a.o2eff * 0.003), 0, 100);
       const res = this.reserve;
       if (res < 17) this.conscious -= dt * c.harsh * ((17 - res) * 0.36 + (res < 1 ? 14 : 0)) * (1.2 - a.endur * 0.003); else this.conscious = Math.min(100, this.conscious + dt * 2.5);
       this.conscious = clamp(this.conscious, 0, 100);
@@ -50,12 +50,12 @@ export class Physiology {
     // depth beyond the athlete's adaptation is uncomfortable
     const comfort = 12 + 1.28 * a.pressure; const over = Math.max(0, c.depth - comfort);
     this.pressStress = clamp(this.pressStress + dt * (over * 0.05 * c.harsh + Math.max(0, c.press - 0.95) * 22 * c.harsh - 2.2), 0, 100);
-    this.composure = clamp(this.composure + dt * (-Math.max(0, this.co2 - 46) * 0.021 * c.harsh - this.pressStress * 0.018 * c.harsh - c.gloom * 0.35 * smooth(15, 60, c.depth) + (c.still ? 0.55 : 0.12) * (0.35 + a.mental * 0.009) + c.comfort * 0.12), 0, 100);
+    this.composure = clamp(this.composure + dt * (-Math.max(0, this.co2 - 46) * 0.021 * c.harsh - this.pressStress * 0.018 * c.harsh - c.gloom * 0.35 * smooth(15, 60, c.depth) + (c.still ? 0.42 : 0.08) * (0.35 + a.mental * 0.009) - 0.34 * smooth(8, 70, c.depth) * c.harsh + c.comfort * 0.12), 0, 100);
     this.compSum += this.composure * dt; this.compN += dt;
     // involuntary contractions once CO2 passes a personal threshold
     this.contract = Math.max(0, this.contract - dt * 1.5);
     const thr = 44 + a.mental * 0.2 + a.flex * 0.08;
-    if (this.co2 > thr && !c.surface) { this.contractT -= dt; if (this.contractT <= 0) { const x = clamp((this.co2 - thr) / 40); this.contractT = 6.5 - 3.9 * x + this.r.range(-0.6, 0.6); this.contract = 0.55 + 0.45 * x; this.contractions++; this.shake(1.6 + 2.6 * x); fired = this.contract; } }
+    if (this.co2 > thr && !c.surface) { this.contractT -= dt; if (this.contractT <= 0) { const x = clamp((this.co2 - thr) / 40); this.contractT = 6.5 - 3.9 * x + this.r.range(-0.6, 0.6); this.contract = 0.55 + 0.45 * x; this.contractions++; this.shake(3 + 5 * x); fired = this.contract; } }
     this.muscle = clamp(1 - this.fatigue * 0.0042 - this.low * 0.22, 0.4, 1);
     this.coordination = clamp((1 - 0.3 * this.fatigue / 100 - 0.42 * this.low - 0.28 * (1 - this.composure / 100) - 0.25 * (1 - this.conscious / 100)) * (0.84 + a.coord * 0.0018), 0.2, 1);
     return fired;

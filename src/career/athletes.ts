@@ -11,7 +11,7 @@ export function makeAthlete(r: Rng, id: number, used: Set<string>, skill?: numbe
   let name = '', nat = NATIONS[0]; for (let i = 0; i < 60; i++) { nat = r.pick(NATIONS); name = `${r.pick(nat.first)} ${r.pick(nat.last)}`; if (!used.has(name)) break; } used.add(name);
   const a = age ?? r.int(18, 42), s = skill ?? 16 + 70 * Math.pow(r.next(), 1.2);
   let pers: Personality = r.pick(['technician', 'chaser', 'favorite', 'steady', 'steady'] as Personality[]); if (a < 23) pers = 'rookie'; if (a > 34 && s > 55) pers = 'veteran';
-  const spec = r.pick(DISC_LIST.filter((d) => d.id !== 'NLT')).id; const pot = clamp(s + (a < 30 ? r.range(4, 26) : r.range(0, 6)), 20, 93);
+  const spec = r.pick(DISC_LIST.filter((d) => d.id !== 'NLT')).id; const pot = clamp(s + (a < 30 ? r.range(4, 26) : r.range(0, 6)), 20, 89);
   const at: Athlete = { id, name, nat: nat.code, age: a, seed: r.int(1, 1e9), spec, pers, skill: s, pot, form: r.range(-0.03, 0.03), conf: r.int(40, 80), rep: Math.round(s * 0.9), pbs: {}, wins: 0, podiums: 0, events: 0, history: [] };
   for (const d of DISC_LIST) at.pbs[d.id] = Math.floor(capacity(discSkill(at, d.id), d.id) * r.range(0.88, 0.97));
   if (a > 26 && s > 45) at.history.push(`${r.int(2, a - 20)} seasons on the circuit before this one`);
@@ -28,7 +28,7 @@ export function makeField(seed: number, n = 124): Athlete[] {
 /** one month of an opponent's life */
 export function ageMonth(a: Athlete, r: Rng, ai: number) {
   const youth = a.age < 24 ? 1.5 : a.age < 31 ? 1 : a.age < 36 ? 0.5 : 0; a.skill += (a.pot - a.skill) * 0.022 * youth * ai * r.range(0.4, 1.6); if (a.age > 36) a.skill -= r.range(0, 0.22) * (a.age - 35) * 0.5;
-  a.form = clamp(a.form * 0.6 + r.gauss() * 0.03, -0.09, 0.07); a.conf = clamp(a.conf + r.gauss() * 4 + (62 - a.conf) * 0.05, 10, 99); a.skill = clamp(a.skill, 10, 96);
+  a.form = clamp(a.form * 0.6 + r.gauss() * 0.03, -0.09, 0.07); a.conf = clamp(a.conf + r.gauss() * 4 + (62 - a.conf) * 0.05, 10, 99); a.skill = clamp(a.skill, 10, 91);
 }
 export function announce(a: Athlete, d: DisciplineId, r: Rng, hungry = 0): number {
   const p = PERSONALITY[a.pers], cap = capacity(discSkill(a, d), d) * (1 + a.form), D = DISCIPLINES[d]; const want = Math.min(cap * (p.risk + (a.conf - 60) * 0.0012 + hungry + r.range(-0.05, 0.03)), (a.pbs[d] ?? cap) * 1.05 + 1);

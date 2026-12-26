@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { U, WATER } from './glsl';
-export interface Quality { name: string; dpr: number; samples: number; shafts: number; shaftDiv: number; bloom: boolean; ocean: number; fish: number; particles: number; props: number; shadows: boolean }
+export interface Quality { name: string; dpr: number; samples: number; shafts: number; shaftDiv: number; bloom: boolean; ocean: number; fish: number; particles: number; props: number }
 export const QUALITY: Record<'low' | 'medium' | 'high' | 'ultra', Quality> = {
-  low: { name: 'Low', dpr: 0.9, samples: 0, shafts: 6, shaftDiv: 5, bloom: false, ocean: 0.6, fish: 0.4, particles: 350, props: 0.5, shadows: false }, medium: { name: 'Medium', dpr: 1.3, samples: 0, shafts: 9, shaftDiv: 4, bloom: true, ocean: 0.8, fish: 0.7, particles: 700, props: 0.75, shadows: false },
-  high: { name: 'High', dpr: 1.7, samples: 4, shafts: 12, shaftDiv: 3, bloom: true, ocean: 1, fish: 1, particles: 1200, props: 1, shadows: true }, ultra: { name: 'Ultra', dpr: 2, samples: 4, shafts: 20, shaftDiv: 2, bloom: true, ocean: 1.3, fish: 1.4, particles: 2200, props: 1.2, shadows: true },
+  low: { name: 'Low', dpr: 0.9, samples: 0, shafts: 6, shaftDiv: 5, bloom: false, ocean: 0.6, fish: 0.4, particles: 350, props: 0.5 }, medium: { name: 'Medium', dpr: 1.3, samples: 0, shafts: 9, shaftDiv: 4, bloom: true, ocean: 0.8, fish: 0.7, particles: 700, props: 0.75 },
+  high: { name: 'High', dpr: 1.7, samples: 4, shafts: 12, shaftDiv: 3, bloom: true, ocean: 1, fish: 1, particles: 1200, props: 1 }, ultra: { name: 'Ultra', dpr: 2, samples: 4, shafts: 20, shaftDiv: 2, bloom: true, ocean: 1.3, fish: 1.4, particles: 2200, props: 1.2 },
 };
 const VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 /** Scene goes to a linear half-float target; light shafts and glow are added; then lens, body effects and grading. */

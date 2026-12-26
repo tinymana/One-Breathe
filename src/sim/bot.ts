@@ -30,7 +30,7 @@ export class Bot {
       if (!up) { const left = s.cfg.target - s.depth; if (s.v > 2.55 || (left < 9 && s.v > Math.max(0.9, left * 0.28))) this.hold = true; else if (s.v < 2.1 && left > 9) this.hold = false; else if (left < 9) this.hold = s.v > Math.max(0.9, left * 0.28); i.swim = this.hold; if (s.phase === 'plate' && s.depth > s.cfg.target - 0.7) i.act = s.bag < 0.88 + this.err('bag', 0.12); }
       else i.swim = s.depth < 16 && -s.v > 1.4; return i;
     }
-    if (s.phase === 'plate') { const left = s.cfg.target - s.depth; if (left > 0.05 && s.v > 0.55 + left * 0.22) i.act = true; else if (s.depth > s.cfg.target - 0.8 && this.actCd <= 0 && Math.abs(s.reach - 0.5 + this.err('t' + s.tagTry, 0.05)) < 0.03) { i.actP = i.act = true; this.actCd = 0.7; } return i; }
+    if (s.phase === 'plate' && !s.floaty) { const left = s.cfg.target - s.depth; if (left > 0.05 && s.v > 0.55 + left * 0.22) i.act = true; else if (s.depth > s.cfg.target - 0.8 && this.actCd <= 0 && Math.abs(s.reach - 0.5 + this.err('t' + s.tagTry, 0.05)) < 0.03) { i.actP = i.act = true; this.actCd = 0.7; } return i; }
     if (s.phase === 'turn') { if (!s.turned && s.turnMark >= 1 + this.err('turn', 0.12)) i.actP = true; return i; }
     if (s.d.axis === 'distance') {
       const left = (s.lap + 1) * POOL - s.dist; if (left / Math.max(s.v, 0.3) < 0.14 + this.err('l' + s.lap, 0.12) + 0.05 && this.actCd <= 0) { i.actP = true; this.actCd = 2; }

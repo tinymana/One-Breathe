@@ -122,7 +122,7 @@ def handweights(v,s,m):
     t0=np.array((.735,1.417,.034));t1=np.array((.806,1.400,.082));D=t1-t0
     p=np.stack([x,y,z],1)-t0;tt=(p@D)/(D@D);dth=np.linalg.norm(p-np.clip(tt,0,1)[:,None]*D,axis=1)
     k=np.argmin(np.stack(ds,1),1);isth=(dth<.0165)&(z>.036)&(tt>.0)
-    base=ss(.700,.712,x);W[:,I['fore'+s]]=1-base
+    base=ss(.680,.722,x);W[:,I['fore'+s]]=1-base
     fw=np.zeros(len(v))
     for i,n in enumerate(nm):
         fx,fz,L,r,a=FING[n];q=(k==i)&~isth
@@ -145,7 +145,7 @@ def hand(m,target,h=.0017):
         F.u(F.ell(P(.47,.0022),(r*.95,r*.80,r*.92)),.005);F.u(F.ell(P(0,.003),(r*1.1,r*.85,r*1.0)),.006)
         F.sub(F.ell(P(.93,r*.86-.004),(r*.85,r*.22,r*.62)),.0012)
     F.u(F.cone((.735*m,1.417,.030),(.772*m,1.409,.060),.0135,.0108),.014);F.u(F.cone((.772*m,1.409,.060),(.806*m,1.400,.082),.0106,.0082),.005)
-    v,n,t=F.mesh(target);k=v[t].mean(1)[:,0]*m>.6985;return v,n,t[k]
+    v,n,t=F.mesh(target);k=v[t].mean(1)[:,0]*m>.676;return v,n,t[k]
 def write(name,parts):
     V=[];N=[];T=[];W=[];groups=[];o=0;ti=0
     for gname,v,n,t,w in parts:

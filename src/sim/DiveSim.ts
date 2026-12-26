@@ -29,6 +29,7 @@ export class DiveSim {
   heat = 0; bag = 0; filling = false; overspeed = 0; bagQ = 0;
   thrustT = 9; thrustDur = 0.4; thrust = 0; ropeHits = 0; ropePulls = 0; penalties: { why: string; pts: number }[] = [];
   samples: Sample[] = []; marks: Marked[] = []; result: DiveResult | null = null; wasted = 0; safetyStage = 0; private sampleT = 0; private r: Rng; private n1 = 0; private n2 = 0; private alarms = new Set<number>(); private autoEqN = 0;
+  /** drill hooks */ sledCap = 0; noStrokes = false; lineErr = 0; lineN = 0;
   windowScale = 1; ropeR = 0.75; surfReserve = -1;
   constructor(public cfg: DiveConfig) {
     this.d = DISCIPLINES[cfg.discipline]; this.r = new Rng(cfg.seed);
@@ -130,7 +131,7 @@ export class DiveSim {
     const sp = Math.abs(this.v), tilt = Math.hypot(this.tiltX, this.tiltZ), sin2 = Math.sin(Math.min(tilt, 1.5)) ** 2;
     this.x += dt * (Math.sin(this.tiltX) * sp * 0.9 + c.current * 0.3 * smooth(0, 6, this.depth) * (1 - smooth(20, 70, this.depth) * 0.6));
     this.z += dt * Math.sin(this.tiltZ) * sp * 0.9;
-    this.ropeR = this.rope;
+    this.ropeR = this.rope; this.lineN += dt; this.lineErr += dt * Math.min(1, Math.abs(this.ropeR - 0.75) * 0.9);
     if (this.ropeR > 2.4) { const k = 1 - 2.4 / this.ropeR; this.x -= this.x * k; this.z -= this.z * k; this.v *= 1 - dt * 1.4; b.shake(dt * 4); if (this.ropeHits++ % 60 === 0) { this.emit({ t: 'rope' }); this.mark('rope'); } }
     else if (this.ropeR < 0.28) { const k = 0.28 / Math.max(this.ropeR, 0.02); this.x *= k; this.z = this.z * k || 0.28; if (this.d.kind !== 'pull') this.v *= 1 - dt * 0.8; }
     const nearPlate = this.depth > target - 5;
@@ -141,11 +142,11 @@ export class DiveSim {
     let acc = -buoy - k * this.v * sp; this.gripping = false;
     if (sled) acc = this.sled(dt, inp, up, target);
     else {
-      const allow = !this.eq.blocked || up; const f = this.strokes(dt, inp, allow && this.phase !== 'plate' || up, this.d.kind === 'alt' || this.d.kind === 'wave' ? a.fin : a.swim) * Math.cos(tilt);
+      const allow = (!this.eq.blocked || up) && !this.noStrokes; const f = this.strokes(dt, inp, allow && (this.phase !== 'plate' || buoy > -0.12) || up, this.d.kind === 'alt' || this.d.kind === 'wave' ? a.fin : a.swim) * Math.cos(tilt);
       acc += up ? -f : f;
       if (!up && (inp.act || cz > 0.6) && this.ropeR < 1.9 && (nearPlate || this.eq.blocked || this.eq.p > 1)) { this.gripping = true; acc -= clamp(this.v * 6, 0, 2.6) + (this.v > 0.05 ? 0.4 : 0); b.exertion += dt * 0.05; if (this.v < 0.05 && !nearPlate) acc = -this.v * 4; }
     }
-    this.v += acc * dt; if (!up && this.phase === 'plate' && this.v < 0 && !sled) this.v = Math.max(this.v, -0.15);
+    this.v += acc * dt; if (!up && this.phase === 'plate' && this.v < 0 && !sled) this.v = this.depth > target - 0.55 ? 0 : Math.max(this.v, -0.15);
     const d0 = this.depth; this.depth += this.v * dt;
     if (!up && this.depth < 0.25) { this.depth = 0.25; this.v = Math.max(0, this.v); }
     this.maxDepth = Math.max(this.maxDepth, this.depth);
@@ -158,7 +159,7 @@ export class DiveSim {
       if (c.assists.autoEq && this.eq.p >= this.eq.centre + 0.03 && this.eq.cooldown <= 0 && !this.eq.blocked) inp = { ...inp, eqP: true };
       if (inp.eqP) {
         const steady = b.contract < 0.72 && b.composure > 9 && tilt < 0.62; const g = this.eq.press(steady || c.assists.autoEq); this.emit({ t: 'eq', grade: g, p: this.eq.p }); this.mark('eq:' + g);
-        if (g === 'Perfect') { b.pressStress *= 0.55; b.composure = Math.min(100, b.composure + 1.6); } else if (g === 'Good') b.pressStress *= 0.75;
+        if (g === 'Perfect') { b.pressStress *= 0.55; b.composure = Math.min(100, b.composure + 1.1); } else if (g === 'Good') b.pressStress *= 0.75;
         else { const w = g === 'Early' ? 1 : g === 'Late' ? 3 : 4.5; b.shake(w * this.diff.harsh); b.pressStress += w * 1.7; b.exertion += 0.02 * w; if (g !== 'Early') this.v *= 0.86; }
       }
       if (this.eq.blocked && !this.gripping) this.v *= 1 - dt * 0.9;
@@ -180,6 +181,8 @@ export class DiveSim {
       if (this.depth <= 0.05) { this.depth = 0; this.v = 0; this.surface(); }
     }
   }
+  /** still floaty near a shallow plate, so the legs are needed all the way */
+  get floaty() { return this.phase === 'plate' && this.d.kind !== 'sled' && this.buoyancy(this.depth) > -0.12 && this.depth < this.cfg.target - 0.4; }
   private plate(dt: number, inp: SimInput, sled: boolean) {
     const target = this.cfg.target, b = this.body; this.tagCd = Math.max(0, this.tagCd - dt);
     if (this.depth >= target) {
@@ -220,7 +223,7 @@ export class DiveSim {
   private sled(dt: number, inp: SimInput, up: boolean, target: number) {
     const b = this.body, drag = 0.085 * this.v * Math.abs(this.v); this.heat = Math.max(0, this.heat - dt * 7);
     if (!up) {
-      let acc = 0.95 - drag; const fade = this.heat > 100 ? 0.3 : 1;
+      let acc = 0.95 - drag; if (this.sledCap && this.v > this.sledCap) return -(this.v - this.sledCap) * 5; const fade = this.heat > 100 ? 0.3 : 1;
       if (inp.swim || (this.cfg.assists.autoSwim && (this.v > 2.3 || this.depth > target - 5))) { this.heat = Math.min(120, this.heat + dt * (9 + this.v * 7)); acc -= (1.0 + this.v * 0.85) * fade * (1 + this.cfg.gear.handling * 0.05); this.gripping = true; }
       if (this.v > 2.9) { b.shake(dt * 3); this.overspeed += dt; } if (this.v < 0.12 && acc < 0) return -this.v * 5;
       return acc;
@@ -267,6 +270,8 @@ export class DiveSim {
     if (!this.turned && this.fict >= c.target) { this.turned = true; this.tag = true; this.emit({ t: 'msg', text: 'Target reached. Surface when you choose.' }); this.emit({ t: 'alarm', depth: c.target }); }
     if (inp.returnP) { this.mark('surface'); this.surface(); }
   }
+  /** ends a drill at the surface without judging a dive */
+  forceSurface() { this.depth = 0; this.v = 0; this.tag = true; this.turned = true; this.surface(); }
   get waveMark() { return this.wave; }
   private surface() {
     this.surfReserve = this.body.reserve;
