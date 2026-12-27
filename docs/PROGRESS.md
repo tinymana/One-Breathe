@@ -15,7 +15,7 @@
 - [x] Replays, ghosts, video capture, dive log and graphs, comparison
 - [x] Achievements, accessibility options, quality levels with automatic resolution
 - [x] Unit tests and scripted browser playthroughs
-- [x] Pages workflow
+- [x] GitHub Pages build
 - [ ] Frame rate measured on real phones
 - [ ] Play-tested by people, not bots
 - [ ] Controllers tested with physical pads

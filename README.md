@@ -12,23 +12,28 @@ Needs Node 20 or newer.
 
 ```bash
 npm install
-npm run dev        # opens on http://localhost:5173 and on your network, so a phone can join
+npm run dev        # opens http://localhost:5173/game.html, also on your network, so a phone can join
 ```
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Type-checks and writes the production build to `dist/` |
+| `npm run build` | Type-checks and writes the production build to `docs/play/` |
 | `npm run preview` | Serves the production build |
 | `npm test` | Simulation, career, save and replay tests |
 | `npm run test:browser` | Plays the built game in Chrome (run `build` first; set `CHROME_PATH` if needed) |
 
-## Put it on GitHub Pages
+## GitHub Pages
 
-1. In the repository, open **Settings, Pages**.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Push to `main`, or run **Deploy to GitHub Pages** from the Actions tab.
+Live at **https://tinymana.github.io/One-Breathe/**
 
-The workflow tests, builds and publishes. Asset paths are relative, so it works at `user.github.io/repo/` and on a custom domain without changes.
+Pages serves the `main` branch directly, so the built game is committed in `docs/play`. To update the live game:
+
+```bash
+npm run build      # rewrites docs/play
+git add -A && git commit -m "Update game" && git push
+```
+
+It works with Pages set to either the repository root or the `/docs` folder. Asset paths are relative, so a custom domain needs no changes.
 
 ## What is in the game
 
